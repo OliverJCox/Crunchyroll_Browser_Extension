@@ -32,7 +32,7 @@ export function analyseWatchHistory(historyItems) {
 
   historyItems.forEach(item => {
     const meta = item.panel?.episode_metadata || {};
-
+    
     // 1. Accumulate watch time (fallback to full duration if playhead is 0/missing)
     const secondsWatched = item.playhead || Math.round((meta.duration_ms || 0) / 1000);
     totalSeconds += secondsWatched;
@@ -93,6 +93,34 @@ export function analyseWatchHistory(historyItems) {
   };
 }
 
-export function applyFilters(analysedHistory) {
+export function filterHistory(rawHistory, startdate = null, endDate = null, days = null, genres = null) {
+  
+  if ((startdate && endDate) === null) {
+    startdate = new Date(rawHistory.slice(-1)[0].date_played);
+    endDate = new Date(rawHistory[0].date_played);
+  }
 
+  // 1. Filter by date ranges
+  let filteredHistory = rawHistory.filter(item => {
+    const itemDate = new Date(item.date_played);
+    return itemDate >= startdate && itemDate <= endDate;
+  });
+
+  // 2. Filter by days of the week
+  if (days !== null) {
+    filteredHistory = filteredHistory.filter(item => {
+    const dayIndex = new Date(item.date_played).getDay();
+    if (dayIndex in days) { return item; }
+    })
+  }
+
+  // 3. Filter by genres
+  if (genres !== null) {
+    filteredHistory = filteredHistory.filter(item => {
+      const categories = item.panel?.episode_metadata.tenant_categories;
+      return categories.some(category => genres.includes(category));
+    })
+  }
+
+  return filteredHistory;
 }
