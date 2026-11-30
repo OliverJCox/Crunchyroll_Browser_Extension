@@ -55,7 +55,7 @@ The extension should present the following analyses of the streaming history:
 - Most watched genre
 - Sub vs dub percentage (Pie chart)
 - Total number of episodes watched
-- Top 5 most watched shows by time watched (Graph)
+- Top 5 most watched shows by episodes watched (Graph)
 - Last episode watched
 - Number of unique shows watched
 
