@@ -4,9 +4,9 @@ import { filterHistory } from '../utils/analyser.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    const rawHistory = await fetchWatchHistory(100);
+    const rawHistory = await fetchWatchHistory();
     console.log("Raw stats object: ", rawHistory);
-    const filteredRawHistory = filterHistory(rawHistory, null, null, null, ["Sci-Fi"]);
+    const filteredRawHistory = filterHistory(rawHistory);
     console.log('Filtered raw history:', filteredRawHistory);
     const stats = analyseWatchHistory(filteredRawHistory);
     console.log('Cleaned stats object:', stats);
