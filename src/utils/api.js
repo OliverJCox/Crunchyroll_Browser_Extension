@@ -39,29 +39,59 @@ async function getAuthSession() {
     };
 }
 
-// Page size specifies how much watch history to return
-export async function fetchWatchHistory(pageSize = 50) {
+
+// Helper to pause execution between requests to avoid rate limiting
+const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+// Fetches watch history in batches up to maxItems (default 1000)
+export async function fetchWatchHistory(maxItems = 1000) {
 
     // Makes sure bearer access token is in possession before proceeding
     const { accessToken, accountId } = await getAuthSession();
 
-    // Builds the watch history endpoint URL with account ID and query parameters
-    const url = `${CONTENT_URL}/${accountId}/watch-history?page_size=${pageSize}&locale=en-GB`;
-    const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-            // Athorises uses bearer access token and excepts JSON in return
-            'Authorization': `Bearer ${accessToken}`,
-            'Accept': 'application/json'
-        }
-    });
+    const allHistory = [];
+    const pageSize = 100;
+    let page = 1;
 
-    // Check if the HTTP status code indicates an error
-    if (!response.ok) {
-        throw new Error(`History fetch failed (${response.status})`);
+    // Loops through pages until maxItems is reached or no history remains
+    while (allHistory.length < maxItems) {
+
+        // Builds the watch history endpoint URL with account ID, pagination, and locale
+        const url = `${CONTENT_URL}/${accountId}/watch-history?page_size=${pageSize}&page=${page}&locale=en-GB`;
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                // Authorises using bearer access token and expects JSON in return
+                'Authorization': `Bearer ${accessToken}`,
+                'Accept': 'application/json'
+            }
+        });
+
+        // Check if the HTTP status code indicates an error
+        if (!response.ok) {
+            // If we already collected earlier pages, return what we have instead of crashing
+            if (allHistory.length > 0) break;
+            throw new Error(`History fetch failed (${response.status})`);
+        }
+
+        // Reads the body response stream from the request and parses it from JSON to a JS object
+        const json = await response.json();
+        const items = json.data || [];
+
+        // Stop looping if Crunchyroll returns no more items
+        if (items.length === 0) break;
+
+        allHistory.push(...items);
+        console.log("Length:", allHistory.length)
+
+        // Stop looping if this was a partial final page
+        if (items.length < pageSize) break;
+
+        page++;
+
+        // Pause 200ms before the next request to prevent too many requests error
+        await delay(500);
     }
 
-    // Reads the body response stream from the request and parses it from a JSON to JS object
-    const json = await response.json();
-    return json.data || [];
+    return allHistory.slice(0, maxItems);
 }
