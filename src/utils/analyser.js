@@ -94,33 +94,46 @@ export function analyseWatchHistory(historyItems) {
 }
 
 export function filterHistory(rawHistory, startdate = null, endDate = null, days = null, genres = null) {
-  
-  if ((startdate && endDate) === null) {
-    startdate = new Date(rawHistory.slice(-1)[0].date_played);
-    endDate = new Date(rawHistory[0].date_played);
+  if (!Array.isArray(rawHistory) || rawHistory.length === 0) return [];
+
+  /* Use of && and === null for start and end date replaced as if one is null and the other is 
+  !null it evaluates to null, meaning a start or end date couldn't be selected on its own */ 
+
+  let filteredHistory = [...rawHistory]; // Creating a copy to protect the actual history
+
+  // 1. Filter by date ranges (handles start only, end only, or both)
+  if (startdate) {
+    const start = new Date(startdate);
+    // Added to pevent error where selecting the same start and end day doesn't account for time 
+    // during day
+    start.setHours(0, 0, 0, 0);
+    filteredHistory = filteredHistory.filter(item => new Date(item.date_played) >= start);
   }
 
-  // 1. Filter by date ranges
-  let filteredHistory = rawHistory.filter(item => {
-    const itemDate = new Date(item.date_played);
-    return itemDate >= startdate && itemDate <= endDate;
-  });
-
-  // 2. Filter by days of the week
-  if (days !== null) {
-    filteredHistory = filteredHistory.filter(item => {
-    const dayIndex = new Date(item.date_played).getDay();
-    if (dayIndex in days) { return item; }
-    })
+  if (endDate) {
+    const end = new Date(endDate);
+    end.setHours(23, 59, 59, 999); // Include the entire end day
+    filteredHistory = filteredHistory.filter(item => new Date(item.date_played) <= end);
   }
 
-  // 3. Filter by genres
-  if (genres !== null) {
+  // 2. Filter by days of the week (expects array of day indexes 0-6)
+  if (Array.isArray(days) && days.length > 0) { // Fixed error with array never being null only []
     filteredHistory = filteredHistory.filter(item => {
-      const categories = item.panel?.episode_metadata.tenant_categories;
+      const dayIndex = new Date(item.date_played).getDay();
+      // Changed from using in to .includes as in checks if the index exists not the element
+      return days.includes(dayIndex);
+    });
+  }
+
+  // 3. Filter by genres (expects array of genre strings)
+  if (Array.isArray(genres) && genres.length > 0) {
+    filteredHistory = filteredHistory.filter(item => {
+      // Added protection against tenant_categories being undefined causing a crash
+      const categories = item.panel?.episode_metadata?.tenant_categories || [];
       return categories.some(category => genres.includes(category));
-    })
+    });
   }
 
   return filteredHistory;
 }
+
