@@ -1,17 +1,112 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Crunchyroll Analyser</title>
+  <title>Crunchyroll History Analyser</title>
   <link rel="stylesheet" href="popup.css">
-  <script type="module" src="popup.js"></script>
 </head>
-
 <body>
-  <h1>Crunchyroll Analyser</h1>
-  <p>Extension loaded successfully.</p>
+  <!-- Loading / Error Banner -->
+  <div id="status-banner" class="status-banner">Fetching watch history...</div>
+
+  <div id="app-container" class="app-layout hidden">
+    <!-- Left Main Dashboard -->
+    <main class="dashboard">
+      <header class="header-box">
+        <h1>Analyse your Crunchyroll watch history!</h1>
+      </header>
+
+      <section class="last-watched-box">
+        <strong>Last watched episode:</strong> <span id="last-watched">-</span>
+      </section>
+
+      <!-- Middle Row -->
+      <section class="grid-row">
+        <div class="card stat-stack">
+          <div class="stat-item">
+            <span class="stat-label">Total number of episodes watched:</span>
+            <span id="total-episodes" class="stat-value">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Number of unique shows watched:</span>
+            <span id="unique-shows" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <h3>Top 5 Shows (Episodes Watched)</h3>
+          <div class="canvas-wrapper">
+            <canvas id="topShowsChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Row -->
+      <section class="grid-row">
+        <div class="card chart-card">
+          <h3>Sub vs Dub (%)</h3>
+          <div class="canvas-wrapper">
+            <canvas id="audioPieChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card stat-stack">
+          <div class="stat-item">
+            <span class="stat-label">Most watched genre:</span>
+            <span id="top-genre" class="stat-value">-</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Total number of hours watched:</span>
+            <span id="total-hours" class="stat-value">0</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Filter Sidebar -->
+    <aside class="filter-sidebar">
+      <h2>Filter:</h2>
+
+      <div class="filter-group">
+        <label class="group-title">Date Range</label>
+        <!--Using for attribute as it conects the label to the form field and and focuses 
+        cursor on correct input when label is hovered-->
+        <label class="sub-label" for="start-date">Start:</label>
+        <input type="date" id="start-date">
+        <label class="sub-label" for="end-date">End:</label>
+        <input type="date" id="end-date">
+      </div>
+
+      <div class="filter-group">
+        <label class="group-title">Days of the week</label>
+        <div id="days-checkboxes" class="checkbox-list">
+          <label><input type="checkbox" value="1"> Monday</label>
+          <label><input type="checkbox" value="2"> Tuesday</label>
+          <label><input type="checkbox" value="3"> Wednesday</label>
+          <label><input type="checkbox" value="4"> Thursday</label>
+          <label><input type="checkbox" value="5"> Friday</label>
+          <label><input type="checkbox" value="6"> Saturday</label>
+          <label><input type="checkbox" value="0"> Sunday</label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="group-title">Genres</label>
+        <div id="genre-checkboxes" class="checkbox-list scrollable">
+          <!-- Populated dynamically from user's watch history -->
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button id="apply-filters-btn" type="button">Apply filters</button>
+        <button id="reset-filters-btn" type="button" class="secondary-btn">Reset</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="../../lib/chart.umd.min.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 
 </html>
