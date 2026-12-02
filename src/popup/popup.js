@@ -1,3 +1,5 @@
+// Follows logic laid out in ..\ux_cocept\logic.png
+
 import { fetchWatchHistory } from '../utils/api.js';
 import { analyseWatchHistory, filterHistory } from '../utils/analyser.js';
 
