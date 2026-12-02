@@ -4,11 +4,13 @@ This repository contains a browser extension for Firefox and Google Chrome which
 
 **This is an unofficial, fan made project and has no affiliation with Crunchyroll.**
 
+
 ## Aims of this repository
 
 This project has two key aims:
 - Improving JavaScript skills
 - Improving understanding of web based services and applications
+
 
 ## Languages and key information
 
@@ -16,12 +18,41 @@ Languages: **HTML**, **CSS**, **JavaScript**
 Development environment: **VSCode**  
 Key libraries: **Chart.js**  
 
+
 ## Security Notice
 
 This extension uses your active browser session to authenticate requests to Crunchyroll's internal API. While installed and active, it effectively shares the same account access as a signed-in browser session on Crunchyroll. 
 
 - **Local Processing Only:** All data fetching and analysis happen entirely locally within your browser. 
 - **No Data Collection:** Your session cookies, access tokens, and watch history are never stored permanently or transmitted to any external servers by the extension.
+
+
+## Installation
+
+Because this extension is not yet published on the Chrome Web Store or Firefox Add-ons, you can load it locally using your browser's developer mode.
+
+### Prerequisites
+- Sign into your Crunchyroll account at [crunchyroll.com](https://crunchyroll.com) in the browser you plan to use.
+- Download or clone this repository to your computer:
+  ```bash
+  git clone https://github.com/OliverJCox/Crunchyroll_Browser_Extension.git
+  ```
+
+### Google Chrome (and Chromium browsers: Edge, Brave, Opera)
+1. Open your browser and navigate to `chrome://extensions/`.
+2. Enable **Developer mode** using the toggle in the top-right corner.
+3. Click **Load unpacked** in the top-left corner.
+4. Select the Crunchyroll_Browser_Extension folder (the folder containing `manifest.json`).
+5. Pin the **Crunchyroll Streaming Analyser** icon from your browser's extensions menu and click it to view your stats.
+
+### Mozilla Firefox
+1. Open Firefox and navigate to `about:debugging`.
+2. Click **This Firefox** in the left-hand sidebar.
+3. Click **Load Temporary Add-on...**.
+4. Open the root folder of this repository and select the `manifest.json` file.
+5. Click the **Crunchyroll Streaming Analyser** icon in your toolbar to launch the dashboard.
+
+*(Note: Firefox removes temporary add-ons when the browser closes, so you will need to repeat steps 1–4 if you restart Firefox).*
 
 
 ## System Architecture
@@ -63,8 +94,6 @@ It should have the following filters:
 - Date
 - Day of week
 - Genre
-
-
 
 
 ## Repository Structure
